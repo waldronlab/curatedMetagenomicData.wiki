@@ -1,3 +1,16 @@
+## Quick Start
+
+1) Install the [development version of Bioconductor](http://bioconductor.org/developers/how-to/useDevel/)
+
+2) From within the development version of Bioconductor, install ExperimentHub and phyloseq:
+```
+BiocInstaller::biocLite("phyloseq") ##optional
+BiocInstaller::biocLite("ExperimentHub")
+```
+The second command, which installs `ExperimentHub`, may require that you install system-wide `ssl` and `curl` libraries.  You will see instructions if you need to install them.
+
+3)  Go to http://rpubs.com/lwaldron/nar for examples of how to proceed with downloading and analyzing data.
+
 ## What `curatedMetagenomicData` provides
 
 `curatedMetagenomicData` provides 6 types of data for each dataset:
