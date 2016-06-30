@@ -24,7 +24,7 @@ The [curatedMetagenomicData package vignette](rpubs.com/lwaldron/nar) provides d
 
 # ExperimentHub
 
-The `curatedMetagenomicData` resource is accessed through the [ExperimentHub](https://bioconductor.org/packages/ExperimentHub/) system in [Bioconductor](www.bioconductor.org).
+The `curatedMetagenomicData` resource is accessed through the [ExperimentHub](https://bioconductor.org/packages/ExperimentHub/) system in [Bioconductor](http://www.bioconductor.org).
 
 Briefly, ExperimentHub is a repository for curated data from experiments, publications, courses, etc. ExperimentHub implements:
 
