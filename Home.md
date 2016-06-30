@@ -1,6 +1,6 @@
 ## Quick Start
 
-1) Install the [development version of Bioconductor](http://bioconductor.org/developers/how-to/useDevel/). ExperimentHub will be available in the release version after the next release in October, 2016.
+1) Install [R](http://www.cran.r-project.org) (>= 3.3.0) and the [development version of Bioconductor](http://bioconductor.org/developers/how-to/useDevel/). ExperimentHub will be available in the release version after the next release in October, 2016.
 
 2) From within the development version of Bioconductor, install ExperimentHub and phyloseq:
 ```
