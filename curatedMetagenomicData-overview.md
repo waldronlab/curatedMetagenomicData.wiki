@@ -1,4 +1,4 @@
-# What `curatedMetagenomicData` provides
+## What `curatedMetagenomicData` provides
 
 `curatedMetagenomicData` provides 6 types of data for each dataset:
 
@@ -18,11 +18,11 @@ Currently, `curatedMetagenomicData` provides:
 
 These datasets are documented in the [reference manual](https://github.com/vobencha/curatedMetagenomicData/files/341411/curatedMetagenomicData.pdf).
 
-# How to get the data and analyze it
+## How to get the data and analyze it
 
 The [curatedMetagenomicData package vignette](rpubs.com/lwaldron/nar) provides detailed examples of how to get the data, and immediately analyze it for things like alpha diversity, beta dissimilarity, and differential abundance.
 
-# ExperimentHub
+## ExperimentHub
 
 The `curatedMetagenomicData` resource is accessed through the [ExperimentHub](https://bioconductor.org/packages/ExperimentHub/) system in [Bioconductor](http://www.bioconductor.org).
 
