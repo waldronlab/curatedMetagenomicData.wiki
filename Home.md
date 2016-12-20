@@ -1,8 +1,8 @@
 ## Quick Start
 
-1) Install [R](http://www.cran.r-project.org) (>= 3.3.0).
+1) Install R and Bioconductor, using instructions at www.bioconductor.org/install
 
-2) From within the development version of Bioconductor, install ExperimentHub and phyloseq:
+2) Install `curatedMetagenomicData` from within R:
 ```
 BiocInstaller::biocLite("curatedMetagenomicData")
 ```
