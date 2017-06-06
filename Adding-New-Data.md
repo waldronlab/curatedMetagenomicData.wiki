@@ -4,7 +4,11 @@ The following steps describe the process needed to add new data to the package; 
 
 The source of `curatedMetagenomicData` is hosted on GitHub and is updated periodically. As such, the addition of any new dataset should begin with the most up to date project source. This is accomplished by cloning the repository from GitHub as a new RStudio project (or doing a pull if the project source has been cloned previously). Once cloned, the source should be built and reloaded, a button is found in the build pane of RStudio. This step must be successfully completed before moving on, given that functions used to add new data have relative paths and it will be necessary to view package contents during the process of adding a new dataset.
 
-### Data Processing Functions
+### Offline High Computational Load Pipeline
+
+This pipeline is provided by one shell script and one Python script, provided and documented [here](https://github.com/waldronlab/curatedMetagenomicData/tree/master/inst/pipeline).
+
+### curatedMetagenomicData Generating Pipeline
 
 There are numerous functions used in data processing that must be loaded to add a new dataset to the package. These functions and the packages they depend can be loaded quickly by sourcing the `make-data.R` script in `./inst/scripts` as follows:
 
