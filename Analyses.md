@@ -1,1 +1,1 @@
-Example analyses, with links to package documentation and the script to reproduce all figures from our manuscript can be found [here](https://github.com/waldronlab/curatedMetagenomicData/tree/master/inst/pipeline)
+Example analyses, with links to package documentation and the script to reproduce all figures from our manuscript can be found [here](https://github.com/waldronlab/curatedMetagenomicData/tree/master/docs/analysis)
