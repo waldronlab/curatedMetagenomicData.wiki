@@ -1,1 +1,1 @@
-Example analyses, with links to package documentation and the script to reproduce all figures from our manuscript can be found [here](docs/analysis.md)
+Example analyses, with links to package documentation and the script to reproduce all figures from our manuscript can be found [here](https://waldronlab.github.io/curatedMetagenomicData/analyses/)
