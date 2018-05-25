@@ -10,7 +10,7 @@ The master script is https://github.com/waldronlab/curatedMetagenomicDataPipelin
 
 # High computational load pipeline
 
-URL: https://github.com/waldronlab/curatedMetagenomicDataHighload
+URL: https://github.com/waldronlab/curatedMetagenomicDataHighload (see "New components for dockerization" section of README.md
 
 
 
