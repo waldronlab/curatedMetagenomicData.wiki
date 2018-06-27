@@ -88,6 +88,14 @@ LomanNJ_2013_Mi/
     └── OBK4961.tsv
 ```
 
+Currently (June 2018) the canonical source for processed datasets is Amazon S3 bucket:
+
+```
+s3://curatedmetagenomics.bioconductor.org
+```
+
+There is a copy on the wallabe4 server in the Waldron lab at `/data/16tb/cmd/curatedMetagenomicData_r003`.
+
 ### `ExpressionSet` Objects
 
 `ExpressionSet` objects are created, serialized, and saved using the `make_data()` function. A single argument, `tar_gz_file`, representing the path of `*.tar.gz` file is passed to the function. For example:
