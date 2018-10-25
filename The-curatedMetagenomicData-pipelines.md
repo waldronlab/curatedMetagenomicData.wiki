@@ -109,7 +109,7 @@ make_data("~/LomanNJ_2013_Mi.tar.gz")
 Internally the `make_data()` function will unzip the file into the `./tmp` directory of the package and read in the sample and experiment data. The process happens in parallel and will take minutes to hours depending on CPU cores and the number of samples within the dataset. Once read in, the samples and metadata and processed and coerced into `ExpressionSet` objects. These objects are then split into smaller `ExpressionSet` objects by bodysite and saved as compressed `Rda` files in the `./uploads` directory of the package.
 
 ### Version Numbers
-After running `make_data()`, it is necessary to run `add_version_number()` which prepends dates to the file names as well as the Title column in `.inst/extdata/metadata.csv`.
+After running `make_data()`, it is necessary to run `add_version_number()` which prepends dates to the file names as well as the Title column in `.inst/extdata/metadata.csv`. This function does not require any arguments.
 
 ### `ExpressionSet` Documentation
 
