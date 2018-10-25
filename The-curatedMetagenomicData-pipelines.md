@@ -130,4 +130,4 @@ Finally, as a convenience, a function, `make_upload()`, has been added to the pa
 4. Run `add_version_number()`. No arguments needed.
 5. Run `make_data_documentation()`. No arguments.
 6. Run `make_metadata()`. No arguments.
-7. Finally use `make_upload()` (no arguments again) to upload the expressionsets in the `./uploads` directory to the AWS S3 bucket. You must have credentials for the s3://experimenthub/curatedMetagenomicData/ bucket for this to work (arranged through Lori Shepherd of the Bioconductor core team).
+7. Finally use `make_upload()` (no arguments again). This will create a script `exec/upload2AWS.sh` that uploads the expressionsets in the `./uploads` directory to the AWS S3 bucket. Run it by doing `cd exec/; exec/upload2AWS.sh`. You must have credentials for the s3://experimenthub/curatedMetagenomicData/ bucket for this to work (arranged through Lori Shepherd of the Bioconductor core team).
