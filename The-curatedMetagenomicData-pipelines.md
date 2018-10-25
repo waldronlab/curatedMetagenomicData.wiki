@@ -10,6 +10,8 @@ This pipeline is provided by one shell script and one Python script, provided an
 
 ### curatedMetagenomicData Generating Pipeline
 
+Currently the script will not run without loading dplyr so you should `install.packages("dplyr")` (if not already installed) and then `library(dplyr)`. 
+
 There are numerous functions used in data processing that must be loaded to add a new dataset to the package. These functions and the packages they depend can be loaded quickly by sourcing the `make-data.R` script in `./inst/scripts` as follows:
 
 ```
@@ -106,6 +108,9 @@ make_data("~/LomanNJ_2013_Mi.tar.gz")
 
 Internally the `make_data()` function will unzip the file into the `./tmp` directory of the package and read in the sample and experiment data. The process happens in parallel and will take minutes to hours depending on CPU cores and the number of samples within the dataset. Once read in, the samples and metadata and processed and coerced into `ExpressionSet` objects. These objects are then split into smaller `ExpressionSet` objects by bodysite and saved as compressed `Rda` files in the `./uploads` directory of the package.
 
+### Version Numbers
+After running `make_data()`, it is necessary to run `add_version_number()` which prepends dates to the file names as well as the Title column in `.inst/extdata/metadata.csv`.
+
 ### `ExpressionSet` Documentation
 
 `ExpressionSet` objects are documented using the `make_data_documentation()` function, which does not require any arguments. This is because the `make_data()` function produced `ExpressionSet` objects for each dataset in the `./uploads` directory. Following from this assumption, dataset specific `*.Rd` man pages are created using `roxygen2` in two steps. First, the `make_data_documentation()` function loads each `ExpressionSet` object and serializes information for the man page. Second, the serialized information is used to write a `*.R` file of roxygen comments for each dataset & data type. Finally, as `roxygen2` is run (e.g. `devtools::document()`), the roxygen comments become `*.Rd` man pages to document each `ExpressionSet` object.
@@ -117,3 +122,12 @@ As per the `ExperimentHub` specifications, a `metadata.csv` file is needed to do
 ### `ExperimentHub` Upload
 
 Finally, as a convenience, a function, `make_upload()`, has been added to the package to make the uploading of resources to AWS S3 as simple as issuing a shell command. Again, the function requires no arguments, as directory structure is established within the package. The `make_upload()` function itself creates a shell script, `upload2AWS.sh`, in the `./exec` directory. When run, the script uploads all the objects in the `./uploads` directory to the AWS S3 bucket provided by `BioConductor`. However, please note that it is necessary to have authorization credentials for the AWS S3 bucket in order for the upload to work.
+
+### Too Long; Didn't Read (tl;dr) Steps
+1. Install `install.packages("dplyr")` and load dplyr `library(dplyr)`.
+2. Run the pipeline script `source("./inst/scripts/make-data.R")`.
+3. Run `make_data()` on each `*.tar.gz` file. For instance, `make_data("~/LomanNJ_2013_Mi.tar.gz")`.
+4. Run `add_version_number()`. No arguments needed.
+5. Run `make_data_documentation()`. No arguments.
+6. Run `make_metadata()`. No arguments.
+7. Finally use `make_upload()` (no arguments again) to upload the expressionsets in the `./uploads` directory to the AWS S3 bucket. You must have credentials for the bucket for this to work.
