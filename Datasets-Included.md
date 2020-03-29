@@ -30,3 +30,8 @@ Shown below is the list of datasets currently included in the [development](http
 | XieH_2016 | 27818083 | 2016 | Stool | Other condition | 250 |
 | YuJ_2015 | 26408641 | 2015 | Stool | CRC | 128 |
 | ZellerG_2014 | 25432777 | 2014 | Stool | CRC | 199 |
+
+For the always up-to-date list of datasets, along with read depths and other information, see the curatedMetagenomicData package vignettes for the [release] or [development] version.
+
+[release]: http://bioconductor.org/packages/release/data/experiment/vignettes/curatedMetagenomicData/inst/doc/curatedMetagenomicData.html
+[development]: http://bioconductor.org/packages/devel/data/experiment/vignettes/curatedMetagenomicData/inst/doc/curatedMetagenomicData.html
