@@ -33,5 +33,5 @@ Shown below is the list of datasets currently included in the [development](http
 
 For the always up-to-date list of datasets, along with read depths and other information, see the curatedMetagenomicData package vignettes for the [release] or [development] version.
 
-[release]: http://bioconductor.org/packages/release/data/experiment/vignettes/curatedMetagenomicData/inst/doc/curatedMetagenomicData.html
-[development]: http://bioconductor.org/packages/devel/data/experiment/vignettes/curatedMetagenomicData/inst/doc/curatedMetagenomicData.html
+[release]: https://bioconductor.org/packages/release/data/experiment/vignettes/curatedMetagenomicData/inst/doc/curatedMetagenomicData.html
+[development]: https://bioconductor.org/packages/devel/data/experiment/vignettes/curatedMetagenomicData/inst/doc/curatedMetagenomicData.html
