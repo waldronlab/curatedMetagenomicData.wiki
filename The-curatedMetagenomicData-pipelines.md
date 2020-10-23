@@ -15,7 +15,7 @@ Currently the script will not run without loading dplyr so you should `install.p
 There are numerous functions used in data processing that must be loaded to add a new dataset to the package. These functions and the packages they depend can be loaded quickly by sourcing the `make-data.R` script in `./inst/scripts` as follows:
 
 ```
-source("./inst/scripts/make-data.R")
+source("inst/scripts/make-data.R")
 ```
 
 The script will load all the suggested packages listed in the `DESCRIPTION` file and add all the functions in `./data-raw` to the global environment; If a package is not installed, the function will download and install it using `BiocInstaller`. Once the `Suggests` packages and the `./data-raw` functions are loaded it will be possible to process input files.
