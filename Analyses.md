@@ -1,1 +1,0 @@
-Example analyses, with links to package documentation and the script to reproduce all figures from our manuscript can be found [here](https://waldronlab.github.io/curatedMetagenomicData/analyses/). We welcome contributions of analyses by pull request there or to this wiki.
