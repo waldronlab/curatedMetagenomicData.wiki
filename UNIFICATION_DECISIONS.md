@@ -57,7 +57,7 @@ cMD and pMD have diverged but have significant overlap in code base. They use th
 ## Decision 6: Unify Data Pipeline via `curatedMetagenomicDataETL`
 
 - **Rationale:** The existing [curatedMetagenomicDataETL](https://github.com/seandavi/curatedMetagenomicDataETL) already natively implements advanced data engineering requirements (Hive partitioning, `.duckdb` catalogs, MinIO/S3 export). The PMD-specific `parquet_generation` prototype is redundant.
-**Action:** Archive [parquet_generation](https://github.com/ASAP-MAC/parquet_generation) and migrate PMD's configurations to [curatedMetagenomicDataETL](https://github.com/seandavi/curatedMetagenomicDataETL) to centralize all data transformation logic.
+- **Action:** Archive [parquet_generation](https://github.com/ASAP-MAC/parquet_generation) and migrate PMD's configurations to [curatedMetagenomicDataETL](https://github.com/seandavi/curatedMetagenomicDataETL) to centralize all data transformation logic.
 
 ---
 
