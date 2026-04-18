@@ -28,7 +28,7 @@ cMD and pMD have diverged but have significant overlap in code base. They use th
 
 ## Decision 2: Adopt PMD's Uncurated Metadata Pattern 
 
-- **Rationale:** Original study metadata often contains valuable condition-specific information (e.g., UPDRS scores for Parkinson's, tumor staging for cancer) not present in the core schema.
+- **Rationale:** Original study metadata often contains valuable condition-specific information (e.g., UPDRS scores for Parkinson's, tumor staging for cancer) not present in the core schema. CMD curators afraid of losing valuable data from a dataset seek to expand the schema even for data only found in one dataset, leading to schema explosion. Uncurated data can always be transformed by a user script so it is valuable to keep available.
 - **Action:** Both CMD and PMD will support a dual-layer metadata architecture:
   - **Layer 1 (Curated)**: Validated against the unified schema.
   - **Layer 2 (Uncurated)**: Original study fields preserved with an `uncurated_*` prefix.
