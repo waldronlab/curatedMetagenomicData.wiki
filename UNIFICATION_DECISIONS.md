@@ -1,9 +1,13 @@
 # Key Unification Decisions
 
 **Date**: 2026-04-17  
-**Status**: Pre-Release Opportunity Window (3 months)
+**Status**: Pre-Release Opportunity Window (before fall Bioconductor release)
 
 ---
+
+## Rationale
+
+cMD and pMD have diverged but have significant overlap in code base. They use the same upstream Nextflow pipeline but different ETL pipelines, metadata schema, and user-facing functions. They must be unified for future maintainability, uniform user experience, and to support other boutique projects like [curatedFoodMetagenomicData](https://github.com/SegataLab/cFMD). 
 
 ## TL;DR
 
@@ -12,7 +16,7 @@
 **Timeline**: Complete 3 months before both packages are released in October 2026.  
 **Architecture**: Four-tier schema + shared `curatedCore` package.
 
-*(Note: For comprehensive technical blueprints, data dictionaries, and step-by-step implementation plans, please refer to `UNIFICATION_PLAN.md`.)*
+*(Note: For comprehensive technical blueprints, data dictionaries, and step-by-step implementation plans, please refer to [UNIFICATION_PLAN.md](https://github.com/waldronlab/curatedMetagenomicData/wiki/UNIFICATION_PLAN).)*
 
 ---
 
