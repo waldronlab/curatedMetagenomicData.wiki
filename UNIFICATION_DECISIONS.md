@@ -13,7 +13,7 @@ cMD and pMD have diverged but have significant overlap in code base. They use th
 
 **Foundation**: Use CMD v4.0.0 schema (ontologies, units, validation) as the base.  
 **Enhancement**: Add PMD's uncurated metadata pattern (dual-layer: curated + original).  
-**Timeline**: Complete 3 months before both packages are released in October 2026.  
+**Timeline**: Complete 2 months before both packages are released in October 2026.  
 **Architecture**: Four-tier schema + shared `curatedCore` package.
 
 *(Note: For comprehensive technical blueprints, data dictionaries, and step-by-step implementation plans, please refer to [UNIFICATION_PLAN.md](https://github.com/waldronlab/curatedMetagenomicData/wiki/UNIFICATION_PLAN).)*
