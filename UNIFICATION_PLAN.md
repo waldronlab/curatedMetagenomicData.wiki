@@ -138,6 +138,10 @@ This is the recommended standard R package dependency model (Bioconductor-friend
 
 ## Part 3: Accelerated Implementation Plan
 
+### Phase 0: Test Coverage and Preparation
+**Step 0.1: Establish Baseline**
+- Ensure good test suite coverage for both CMD and PMD to prevent regressions during the unification process.
+
 ### Phase 1: Schema Harmonization (Weeks 1-2)
 **Step 1.1: Extend CMD v4.0.0 Dictionary**
 - **File:** `curatedMetagenomicDataCuration/inst/extdata/cMD_data_dictionary.csv`
@@ -159,20 +163,21 @@ This is the recommended standard R package dependency model (Bioconductor-friend
 **Step 2.3: Port PMD configs to ETL**
 - Migrate PMD-specific data type YAML configs from `parquet_generation/config/` to `curatedMetagenomicDataETL`. Archive `parquet_generation`.
 
-### Phase 3: Integrate CMD pr-325 (Weeks 6-7)
-- Add `curatedCore` dependency to `pr-325` branch.
-- Replace internal functions with `curatedCore` calls. Update tests.
-- *Crucial: Do not modify `devel` branch.*
-
-### Phase 4: Integrate PMD (Weeks 8-9)
+### Phase 3: Integrate PMD (Weeks 6-7)
+- **Crucial Priority**: Make major changes to PMD (in a new branch) *before* CMD, using it as a lower-risk testbed for the unified architecture.
 - Add `curatedCore` dependency to PMD.
 - Replace internal functions.
 - Add GitHub Actions validation workflow for PMD.
 
+### Phase 4: Integrate CMD pr-325 (Weeks 8-9)
+- Add `curatedCore` dependency to `pr-325` branch.
+- Replace internal functions with `curatedCore` calls. Update tests.
+- *Crucial: Do not modify `devel` branch.*
+
 ### Phase 5: Release Preparation (Weeks 10-12)
 - Consolidate unified documentation and vignettes.
 - Bioconductor submission preparation.
-- Release sequence: 1) `curatedCore`, 2) Merge `pr-325` to `devel`, 3) Release PMD v0.99.0.
+- Release sequence: 1) `curatedCore`, 2) Release PMD v0.99.0, 3) Merge `pr-325` to `devel`.
 
 ---
 
