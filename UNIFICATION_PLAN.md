@@ -160,8 +160,8 @@ This is the recommended standard R package dependency model (Bioconductor-friend
 - Run `usethis::create_package("curatedCore")` outside the `cpmd` dir if utilizing independent repos.
 **Step 2.2: Extract Shared Logic**
 - Extract DuckDB connection, TSE assembly, and metadata integration functions directly from the `curatedMetagenomicData` `pr-325` branch (specifically `R/cmd4.R`), and write tests.
-**Step 2.3: Port PMD configs to ETL & Add Missing Samples**
-- Migrate PMD-specific data type YAML configs from `parquet_generation/config/` to `curatedMetagenomicDataETL`. Archive `parquet_generation`.
+**Step 2.3: Add Missing PMD Samples to ETL**
+- Archive `parquet_generation` (its separate configurations are no longer needed as PMD will use the unified ETL process).
 - Find the PMD samples at `https://github.com/ASAP-MAC/parkinsonsManualCuration`.
 - Check which PMD samples are already in `curatedMetagenomicDataETL` (e.g. in `sample_id_map.csv`), and create a PR to add missing PMD samples.
 - Re-run the ETL to generate PMD Parquet files on the MinIO server.
