@@ -142,7 +142,7 @@ This is the recommended standard R package dependency model (Bioconductor-friend
 **Step 0.1: Establish Baseline**
 - Ensure good test suite coverage for both CMD and PMD to prevent regressions during the unification process.
 
-### Phase 1: Schema Harmonization (Weeks 1-2)
+### Phase 1: Schema Harmonization
 **Step 1.1: Extend CMD v4.0.0 Dictionary**
 - **File:** `curatedMetagenomicDataCuration/inst/extdata/cMD_data_dictionary.csv`
 - Add PMD fields: `BioProject`, `BioSample`, `host_species`, `curation_id`.
@@ -155,26 +155,29 @@ This is the recommended standard R package dependency model (Bioconductor-friend
 **Step 1.4: Update `pr-325` Metadata Exports**
 - Update `harmonized_meta.csv` and `all_meta.csv` logic in CMD `pr-325` branch to support uncurated columns.
 
-### Phase 2: Create Shared Infrastructure & Unified ETL (Weeks 3-5)
+### Phase 2: Create Shared Infrastructure & Unified ETL
 **Step 2.1: Initialize `curatedCore` Package**
 - Run `usethis::create_package("curatedCore")` outside the `cpmd` dir if utilizing independent repos.
 **Step 2.2: Extract Shared Logic**
-- Extract DuckDB connection, TSE assembly, metadata integration functions, and write tests.
-**Step 2.3: Port PMD configs to ETL**
+- Extract DuckDB connection, TSE assembly, and metadata integration functions directly from the `curatedMetagenomicData` `pr-325` branch (specifically `R/cmd4.R`), and write tests.
+**Step 2.3: Port PMD configs to ETL & Add Missing Samples**
 - Migrate PMD-specific data type YAML configs from `parquet_generation/config/` to `curatedMetagenomicDataETL`. Archive `parquet_generation`.
+- Find the PMD samples at `https://github.com/ASAP-MAC/parkinsonsManualCuration`.
+- Check which PMD samples are already in `curatedMetagenomicDataETL` (e.g. in `sample_id_map.csv`), and create a PR to add missing PMD samples.
+- Re-run the ETL to generate PMD Parquet files on the MinIO server.
 
-### Phase 3: Integrate PMD (Weeks 6-7)
-- **Crucial Priority**: Make major changes to PMD (in a new branch) *before* CMD, using it as a lower-risk testbed for the unified architecture.
-- Add `curatedCore` dependency to PMD.
-- Replace internal functions.
-- Add GitHub Actions validation workflow for PMD.
-
-### Phase 4: Integrate CMD pr-325 (Weeks 8-9)
+### Phase 3: Integrate CMD pr-325
+- **Crucial Priority**: Refactor CMD first because there are no current barriers, and working on the `pr-325` branch does not present risk to active users.
 - Add `curatedCore` dependency to `pr-325` branch.
-- Replace internal functions with `curatedCore` calls. Update tests.
+- Replace internal functions (which were extracted in Step 2.2) with `curatedCore` calls. Update tests.
 - *Crucial: Do not modify `devel` branch.*
 
-### Phase 5: Release Preparation (Weeks 10-12)
+### Phase 4: Integrate PMD
+- Add `curatedCore` dependency to PMD (in a new branch).
+- Replace internal functions with `curatedCore` calls.
+- Add GitHub Actions validation workflow for PMD.
+
+### Phase 5: Release Preparation
 - Consolidate unified documentation and vignettes.
 - Bioconductor submission preparation.
 - Release sequence: 1) `curatedCore`, 2) Release PMD v0.99.0, 3) Merge `pr-325` to `devel`.
@@ -185,7 +188,7 @@ This is the recommended standard R package dependency model (Bioconductor-friend
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| **Missing Pre-Release Window** | VERY HIGH | Begin implementation immediately; adhere tightly to phase timelines. |
+| **Missing Pre-Release Window** | VERY HIGH | Begin implementation immediately; adhere tightly to phase sequence. |
 | **Modifying Released `devel` Branch** | HIGH | Work exclusively on `pr-325` branch for CMD. Add git hooks to protect `devel`. |
 | **OmicsMLRepoCuration Incompatibilities** | MEDIUM | Early discussion with Sehyun/Sean/Levi; validate unified schema thoroughly against tools. |
 | **Curator Friction** | LOW | Build clean, project-specific Excel templates. Provide clear documentation on the `uncurated_*` pattern. |
