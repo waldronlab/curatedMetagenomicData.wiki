@@ -164,6 +164,7 @@ This is the recommended standard R package dependency model (Bioconductor-friend
 - Archive `parquet_generation` (its separate configurations are no longer needed as PMD will use the unified ETL process).
 - Find the PMD samples at `https://github.com/ASAP-MAC/parkinsonsManualCuration`.
 - Check which PMD samples are already in `curatedMetagenomicDataETL` (e.g. in `sample_id_map.csv`), and create a PR to add missing PMD samples.
+- Ensure the PMD samples are processed by the upstream `curatedMetagenomicsNextflow` pipeline, making sure the Nextflow sample sheet uses the exact `sample_id` format defined in `sample_id_map.csv` (UUIDs without dashes).
 - Re-run the ETL to generate PMD Parquet files on the MinIO server.
 
 ### Phase 3: Integrate CMD pr-325
