@@ -1,6 +1,7 @@
 # Key Unification Decisions
 
 **Date**: 2026-04-17  
+**Last Revised**: 2026-07-03  
 **Status**: Pre-Release Opportunity Window (before fall Bioconductor release)
 
 ---
@@ -13,7 +14,7 @@ cMD and pMD have diverged but have significant overlap in code base. They use th
 
 **Foundation**: Use CMD v4.0.0 schema (ontologies, units, validation) as the base.  
 **Enhancement**: Add PMD's uncurated metadata pattern (dual-layer: curated + original).  
-**Architecture**: Four-tier schema + shared `curatedCore` package.
+**Architecture**: Four-tier schema. PMD data is fully integrated into CMD as a tagged subset — there is no separate PMD user package.
 
 *(Note: For comprehensive technical blueprints, data dictionaries, and step-by-step implementation plans, please refer to [UNIFICATION_PLAN.md](https://github.com/waldronlab/curatedMetagenomicData/wiki/UNIFICATION_PLAN).)*
 
@@ -39,19 +40,23 @@ cMD and pMD have diverged but have significant overlap in code base. They use th
 - **Action:** The metadata dictionary will be structured into four tiers:
 1. **Universal Core**: Required for ALL projects (e.g., `study_name`, `sample_id`, `age`).
 2. **Extended Common**: Optional shared fields (e.g., `disease`, `country`).
-3. **Project-Specific**: Tagged with `project.scope` (e.g., clinical intervention fields for CMD). This indicates typical usage and drives UI/Excel templates, but is **NOT** a restriction (e.g., PMD can use CMD fields if relevant).
+3. **Project-Specific**: Tagged with `project.scope` (e.g., clinical intervention fields for CMD, Parkinson's-specific fields for PMD datasets). This indicates typical usage and drives UI/Excel templates, but is **NOT** a restriction.
 4. **Uncurated**: Preserved as-is from original studies, no validation applied.
 
-## Decision 4: Shared Infrastructure Package (curatedCore)
+## Decision 4: PMD Fully Subsumed into CMD (No Separate PMD Package)
 
-- **Rationale:** Approximately 70% of the core software logic (DuckDB connections, TreeSummarizedExperiment assembly, metadata integration) is duplicated between CMD and PMD. A "core" shared infrastructure will be more maintainable and will support creation of an ecosystem of curated data packages with a shared logic for curators, developers, and users.
-- **Action:** Extract this logic into a shared R package (`curatedCore`) that both user packages will depend on. (See `UNIFICATION_PLAN.md` for repo structure details).
-- **Benefits:** Reduces maintenance burden, ensures consistent behavior, and allows future packages to adopt the framework immediately.
+- **Rationale:** Rather than maintaining a separate `parkinsonsMetagenomicData` R package that depends on shared infrastructure, the Parkinson's disease datasets will be integrated directly into `curatedMetagenomicData` as a tagged subset. This eliminates a separate Bioconductor submission and maintenance burden, and makes PMD data immediately accessible to the large existing CMD user base. The `parkinsonsManualCuration` curation scripts will be migrated into the `curatedMetagenomicDataCuration` workflow.
+- **Action:**
+  - The `parkinsonsMetagenomicData` R package **will not be released as a separate Bioconductor package**.
+  - PMD datasets will be curated through `curatedMetagenomicDataCuration` and accessed through `curatedMetagenomicData` (v4.0.0, `pr-325` branch), identifiable via `project.scope = "PMD"` in the metadata.
+  - The `parkinsonsManualCuration` scripts will be superseded by the standard `curatedMetagenomicDataCuration` Excel-template-based curation workflow.
+  - All shared infrastructure logic (DuckDB connections, TreeSummarizedExperiment assembly, metadata integration) lives **within `curatedMetagenomicData`** itself — there is **no separate `curatedCore` package**.
+- **Benefits:** Single package for users, single Bioconductor submission, dramatically reduced maintenance overhead, and no inter-package dependency management.
 
 ## Decision 5: Take Advantage of Pre-Release Window
 
 - **Rationale:** CMD v4.0.0 (pr-325) and PMD v0.99.0 are currently unreleased. Modifying them now avoids backward compatibility constraints.
-- **Action:** Execute the unification plan before the fall Bioconductor release. Work on CMD must strictly occur on the `pr-325` branch until we are absolutely committed to the fall release plan.
+- **Action:** Execute the unification plan before the fall Bioconductor release. Work on CMD must strictly occur on the `pr-325` branch until we are absolutely committed to the fall release plan. The `parkinsonsMetagenomicData` repository will be archived once PMD data is fully integrated into CMD.
 
 ## Decision 6: Unify Data Pipeline via `curatedMetagenomicDataETL`
 
@@ -63,14 +68,14 @@ cMD and pMD have diverged but have significant overlap in code base. They use th
 ## Success Metrics
 
 **Technical & Governance:**
-- 50% reduction in duplicated code via `curatedCore`.
-- Both packages successfully utilize the CMD v4.0.0-based unified schema.
-- Single curation workflow and established schema governance for both projects.
+- PMD datasets fully accessible through `curatedMetagenomicData` v4.0.0, queryable via `returnSamples(project.scope = "PMD")` or equivalent.
+- Both CMD and PMD datasets utilize the CMD v4.0.0-based unified schema.
+- Single curation workflow (`curatedMetagenomicDataCuration`) for both CMD and PMD datasets.
 - Seamless addition of new datasets moving forward.
 
 **User Experience:**
 - After the fall Bioconductor release, the main differences users will notice are:
   1. new metadata schema and fields,
-  2. access to both harmonized (curated) and study-specific (uncurated) metadata.
-  3. increased capabilities of returnSamples function and options for retreiving a single feature across many samples.
-
+  2. access to both harmonized (curated) and study-specific (uncurated) metadata,
+  3. Parkinson's disease datasets available directly within `curatedMetagenomicData`,
+  4. increased capabilities of `returnSamples` function and options for retrieving a single feature across many samples.
