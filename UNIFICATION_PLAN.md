@@ -2,9 +2,22 @@
 
 **Date**: 2026-04-17  
 **Last Revised**: 2026-07-03  
-**Status**: Pre-Release Unification Opportunity
+**Status reviewed**: 2026-09-18  
+**Status**: Pre-Release Unification Opportunity — window closing
 
-This document serves as the comprehensive technical blueprint for AI agents and engineers executing the unification. For a high-level executive summary of the "why" and "what", refer to `UNIFICATION_DECISIONS.md`.
+This document is the technical blueprint for engineers and AI agents executing the unification. For the "why" and the decision status, see [Unification Decisions](https://github.com/waldronlab/curatedMetagenomicData/wiki/UNIFICATION_DECISIONS).
+
+> ### Read this before executing any phase (2026-09-18)
+>
+> **Phase 2 is obsolete as written.** It targets `curatedMetagenomicDataETL`, which `nextflow_telemetry/docs/publish-and-catalog-design.md` marks as superseded and which has been dormant since 2026-03-11. That design explicitly rules out both discovering pipeline outputs by globbing S3 and carrying `sample_id_map.csv` independently of telemetry — so the instruction to "make sure the Nextflow sample sheet uses the exact `sample_id` format defined in `sample_id_map.csv`" no longer has a stable referent. Check with @seandavi which catalog architecture is current before starting.
+>
+> **Phase 1 is partly done and partly not.** Step 1.2 (skip validation for `uncurated_*` fields) landed in [curation PR #157](https://github.com/waldronlab/curatedMetagenomicDataCuration/pull/157). Step 1.1 has not: the dictionary still has 15 columns with no `project.scope` or `curation.tier`. Step 1.3 (migrating PMD sample TSVs) is in progress — 16 studies are in `inst/curated/`, tracked in [curation issue #152](https://github.com/waldronlab/curatedMetagenomicDataCuration/issues/152).
+>
+> **Phase 3 is blocked** on [PR #325](https://github.com/waldronlab/curatedMetagenomicData/pull/325), which is CONFLICTING and has not moved since 2026-06-30.
+>
+> **The release deadline in Phase 4 is roughly 5–6 weeks out** (Bioc 3.24) and the risk table below names missing it as VERY HIGH impact. If the decision is to defer, this document should say so rather than continuing to assert a deadline nobody is working to.
+>
+> Current processing status, which several phases assume: of 152 curated studies / 35,388 samples, **6 are fully processed, 22 partial, 109 not processed, 15 have no run accessions**. See `inst/extdata/studies_status.csv` ([PR #158](https://github.com/waldronlab/curatedMetagenomicDataCuration/pull/158)).
 
 ---
 

@@ -2,7 +2,46 @@
 
 **Date**: 2026-04-17  
 **Last Revised**: 2026-07-03  
-**Status**: Pre-Release Opportunity Window (before fall Bioconductor release)
+**Status reviewed**: 2026-09-18  
+**Status**: Pre-Release Opportunity Window — **closing**. Bioc 3.24 is roughly 5–6 weeks out and none of the merge has landed.
+
+---
+
+## Where this actually stands (2026-09-18)
+
+The six decisions below are unchanged and still hold, except where noted. What follows is each one checked against what is actually implemented, so nobody plans against a decision that reality has moved past.
+
+| Decision | Status |
+|---|---|
+| 1. cMD v4.0.0 schema as foundation | **In flight.** It lives in [PR #325](https://github.com/waldronlab/curatedMetagenomicData/pull/325), open since 2026-04-14, currently **CONFLICTING** and untouched since 2026-06-30. [PR #334](https://github.com/waldronlab/curatedMetagenomicData/pull/334) stacks on it. Resolving #325 is the critical path for everything else here. |
+| 2. Adopt PMD's uncurated metadata pattern | **Contested — needs a decision.** See below. |
+| 3. Four-tier schema | **Not implemented.** `cMD_data_dictionary.csv` has 15 columns; neither `project.scope` nor `curation.tier` exists yet. |
+| 4. PMD subsumed into cMD; no `curatedCore` | **Partial.** PMD studies are migrating in (16 now in `inst/curated/`); PR #334 inlines `curatedCore`. But no repository has been archived, and [parkinsonsMetagenomicData PR #127](https://github.com/ASAP-MAC/parkinsonsMetagenomicData/pull/127) — "integrate curatedCore backend" — is still open and now contradicts this decision. |
+| 5. Use the pre-release window | **At risk.** This is the plan's own top risk and it is the live one. |
+| 6. Unify the ETL via `curatedMetagenomicDataETL` | **Superseded.** See below. |
+
+### Decision 2 needs resolving: per-field or packed `uncurated_*`?
+
+The data dictionary sanctions exactly one uncurated field — `uncurated_metadata`, a `<;>`-delimited free-text catch-all. Decision 2 as written ("original study fields preserved with an `uncurated_*` prefix") reads as one column per field. Curators followed the decision, not the dictionary, and the corpus has split:
+
+| form | studies |
+|---|---|
+| no uncurated data | 98 |
+| packed `uncurated_metadata` only | 16 |
+| per-field `uncurated_<name>` only | 25 |
+| both | 1 |
+
+62 distinct `uncurated_*` names are now in use. This was also the cause of the long-running CI failure: 27 of 28 schema-validation errors were per-field `uncurated_*` columns ([issue #151](https://github.com/waldronlab/curatedMetagenomicDataCuration/issues/151), fixed in [PR #157](https://github.com/waldronlab/curatedMetagenomicDataCuration/pull/157), which took errors 28 → 2). That fix exempts the prefix from validation, which **picks the per-field side by default** — so the dictionary should now be updated to match, or the decision revisited.
+
+### Decision 6 is superseded
+
+`curatedMetagenomicDataETL` has been dormant since 2026-03-11, and `nextflow_telemetry/docs/publish-and-catalog-design.md` states that it *"supersedes the experimental `curatedMetagenomicDataETL` approach."* That design explicitly rules out both a separate ETL that discovers outputs by globbing S3 and a `sample_id_map.csv` artifact carried independently of telemetry — the two mechanisms Decision 6 and Phase 2 of the plan rely on.
+
+Three candidate architectures now exist (reviving the ETL, DuckLake via `cdsci-lake`, or Iceberg via `bioc-on-ice`/`icegate`) and none has been chosen. **Do not start data-lake work against Decision 6 as written** — check with @seandavi first.
+
+### Related work landed since
+
+- [Curation PR #158](https://github.com/waldronlab/curatedMetagenomicDataCuration/pull/158) adds `inst/extdata/studies_status.csv`, reconciling the curated corpus against live pipeline telemetry. Of 152 curated studies / 35,388 samples, **6 are fully processed, 22 partial, 109 not processed, and 15 carry no run accessions at all**. It also carries a `source_project` column marking PMD-origin studies.
 
 ---
 
