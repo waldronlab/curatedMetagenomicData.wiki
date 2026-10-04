@@ -2,20 +2,20 @@
 
 **Date**: 2026-04-17  
 **Last Revised**: 2026-07-03  
-**Status reviewed**: 2026-09-18  
+**Status reviewed**: 2026-10-03  
 **Status**: Pre-Release Unification Opportunity — window closing
 
 This document is the technical blueprint for engineers and AI agents executing the unification. For the "why" and the decision status, see [Unification Decisions](https://github.com/waldronlab/curatedMetagenomicData/wiki/UNIFICATION_DECISIONS).
 
-> ### Read this before executing any phase (2026-09-18)
+> ### Read this before executing any phase (updated 2026-10-03)
 >
-> **Phase 2 is obsolete as written.** It targets `curatedMetagenomicDataETL`, which `nextflow_telemetry/docs/publish-and-catalog-design.md` marks as superseded and which has been dormant since 2026-03-11. That design explicitly rules out both discovering pipeline outputs by globbing S3 and carrying `sample_id_map.csv` independently of telemetry — so the instruction to "make sure the Nextflow sample sheet uses the exact `sample_id` format defined in `sample_id_map.csv`" no longer has a stable referent. Check with @seandavi which catalog architecture is current before starting.
+> **Phase 2 has been rewritten.** It previously targeted `curatedMetagenomicDataETL`, which is superseded. The catalog architecture is now **settled**: raw pipeline outputs publish to Cloudflare R2 (`s3://cmgd-raw/…`, [curatedMetagenomicsNextflow PR #80](https://github.com/seandavi/curatedMetagenomicsNextflow/pull/80) / ADR-0015, merged), and a telemetry-driven ETL builds a dedicated cmgd DuckLake on R2 with a frozen public DuckDB catalog served over HTTPS. That ETL is being built in `seandavi/nextflow_telemetry` ([#57](https://github.com/seandavi/nextflow_telemetry/issues/57), phases [#152–#157](https://github.com/seandavi/nextflow_telemetry/issues/157)) — **all phases still open as of 2026-10-03, so no public Parquet or catalog exists yet**. See the rewritten "Data Generation Architecture" and Phase 2 below, and [Unification Decisions → Decision 6](https://github.com/waldronlab/curatedMetagenomicData/wiki/UNIFICATION_DECISIONS#decision-6-is-superseded--and-its-successor-is-now-chosen-2026-10-03) for the full picture.
 >
 > **Phase 1 is partly done and partly not.** Step 1.2 (skip validation for `uncurated_*` fields) landed in [curation PR #157](https://github.com/waldronlab/curatedMetagenomicDataCuration/pull/157). Step 1.1 has not: the dictionary still has 15 columns with no `project.scope` or `curation.tier`. Step 1.3 (migrating PMD sample TSVs) is in progress — 16 studies are in `inst/curated/`, tracked in [curation issue #152](https://github.com/waldronlab/curatedMetagenomicDataCuration/issues/152).
 >
 > **Phase 3 is blocked** on [PR #325](https://github.com/waldronlab/curatedMetagenomicData/pull/325), which is CONFLICTING and has not moved since 2026-06-30.
 >
-> **The release deadline in Phase 4 is roughly 5–6 weeks out** (Bioc 3.24) and the risk table below names missing it as VERY HIGH impact. If the decision is to defer, this document should say so rather than continuing to assert a deadline nobody is working to.
+> **The release deadline in Phase 4 is roughly 3–4 weeks out** (Bioc 3.24) and the risk table below names missing it as VERY HIGH impact. If the decision is to defer, this document should say so rather than continuing to assert a deadline nobody is working to. Note that even if `pr-325` merges in time, the data it points at cannot go live until nextflow_telemetry ETL Phase 5 publishes the frozen catalog.
 >
 > Current processing status, which several phases assume: of 152 curated studies / 35,388 samples, **6 are fully processed, 22 partial, 109 not processed, 15 have no run accessions**. See `inst/extdata/studies_status.csv` ([PR #158](https://github.com/waldronlab/curatedMetagenomicDataCuration/pull/158)).
 
@@ -143,10 +143,17 @@ PMD data will be fully integrated into `curatedMetagenomicData` rather than main
 └── parkinsonsMetagenomicData/    # → Package archived; data migrated into CMD
 ```
 
-### Data Generation Architecture (Parquet & DuckDB)
-- **Unified ETL Pipeline**: `curatedMetagenomicDataETL` pulls Nextflow outputs, transforms them into Hive partitioned Parquet files on MinIO, and publishes a `.duckdb` catalog.
-- **Sorting**: Ensure ETL pipeline sorts outputs by `feature_id` to allow DuckDB zone maps to optimize feature-slicing queries at massive scales.
-- **Single catalog**: CMD and PMD datasets are co-located in the same DuckDB catalog, distinguishable by study metadata (e.g., `disease` field, `project.scope`).
+### Data Generation Architecture (Parquet & DuckDB) — rewritten 2026-10-03
+
+The old architecture (`curatedMetagenomicDataETL` → Hive Parquet on MinIO) is dead. The current design lives in `seandavi/nextflow_telemetry` (`docs/output-catalog-etl-plan.md`, `docs/data-access.md`) and has three layers:
+
+- **Raw outputs**: `curatedMetagenomicsNextflow` publishes per-sample results to Cloudflare R2 at `s3://cmgd-raw/cmgd_nextflow/<version>/<sample_id>/…` ([PR #80](https://github.com/seandavi/curatedMetagenomicsNextflow/pull/80) / ADR-0015, merged). Telemetry — not S3 globbing, not `sample_id_map.csv` — is the source of truth for what exists.
+- **Internal lake**: a telemetry-driven ETL loads those outputs into a dedicated cmgd DuckLake (Postgres catalog + Parquet on one R2 bucket/prefix), triggered per 500 newly completed samples, no orchestrator.
+- **Frozen public catalog**: `nf-etl freeze` snapshots the lake catalog into a `cmgd.duckdb` file whose data references resolve to the *same* R2 Parquet over public HTTPS. Consumers run `ATTACH 'https://data.cmgd.cancerdatasci.org/cmgd.duckdb' AS cmgd (READ_ONLY)`. Tables: `taxonomic_profile_metaphlan`, `taxonomic_profile_bracken`, `marker_abundance`, `marker_presence`, `resistome`, `qc_metrics`, `taxon` — schema documented in [`docs/data-access.md`](https://github.com/seandavi/nextflow_telemetry/blob/main/docs/data-access.md), keyed on `sample_id` (md5 of sorted run accessions).
+
+**Single catalog holds both projects**: CMD and PMD samples are co-located, distinguishable by study metadata (`study_name`, `project.scope`), exactly as Decision 4 requires.
+
+**Status**: build tracked in [nextflow_telemetry #57](https://github.com/seandavi/nextflow_telemetry/issues/57), phases #152–#157 all open as of 2026-10-03; every consumer URL is *(pending)*. `cmd4.R`'s default `curatedMetagenomicData.duckdb_url` (`https://minio.cancerdatasci.org/cmgd-export/cmgd.duckdb`) 404s and must be repointed at the `data.cmgd.cancerdatasci.org` catalog when ETL Phase 5 ships — code against the documented schema now, run later.
 
 ---
 
@@ -175,13 +182,18 @@ PMD data will be fully integrated into `curatedMetagenomicData` rather than main
 **Step 1.4: Update `pr-325` Metadata Exports**
 - Update `harmonized_meta.csv` and `all_meta.csv` logic in CMD `pr-325` branch to support uncurated columns.
 
-### Phase 2: Integrate PMD Data into CMD ETL
-**Step 2.1: Add Missing PMD Samples to ETL**
-- Archive `parquet_generation` (its separate configurations are no longer needed as PMD will use the unified ETL process).
+### Phase 2: Get PMD Samples Through the Pipeline and Into the Catalog (rewritten 2026-10-03)
+
+The ETL itself is Sean's (`nextflow_telemetry` #152–#157); this phase is only about making sure PMD samples flow through it alongside CMD samples.
+
+**Step 2.1: Ensure PMD samples are processed by `curatedMetagenomicsNextflow`**
+- `parquet_generation` is already archived locally (`parquet_generation_archived`); archive the GitHub repo if not already done.
 - Find the PMD samples at `https://github.com/ASAP-MAC/parkinsonsManualCuration`.
-- Check which PMD samples are already in `curatedMetagenomicDataETL` (e.g. in `sample_id_map.csv`), and create a PR to add missing PMD samples.
-- Ensure the PMD samples are processed by the upstream `curatedMetagenomicsNextflow` pipeline, making sure the Nextflow sample sheet uses the exact `sample_id` format defined in `sample_id_map.csv` (UUIDs without dashes).
-- Re-run the ETL to generate PMD Parquet files on the MinIO server under the same DuckDB catalog as CMD.
+- Check which PMD samples are registered in telemetry (the `samples` table / telemetry API at `cmgd.cancerdatasci.org` — public, no auth) and which have completed 2.2.1 runs; submit the missing ones to the pipeline. Sample identity is the telemetry `sample_id` (md5 of sorted run accessions) — `sample_id_map.csv` no longer exists.
+- Processed outputs land on R2 (`s3://cmgd-raw/…`) and are cataloged by the telemetry ETL automatically once it exists; there is no PMD-specific Parquet generation step.
+
+**Step 2.2: Verify PMD rows appear in the catalog**
+- Once ETL Phase 2+ is live, confirm PMD `sample_id`s appear in `taxonomic_profile_metaphlan` / `qc_metrics` in the shared catalog, joined to curated metadata by `sample_id`.
 
 ### Phase 3: Integrate PMD into CMD `pr-325`
 - **Crucial Priority**: All work occurs on the `pr-325` branch; do not modify `devel`.
@@ -204,7 +216,7 @@ PMD data will be fully integrated into `curatedMetagenomicData` rather than main
 |------|--------|------------|
 | **Missing Pre-Release Window** | VERY HIGH | Begin implementation immediately; adhere tightly to phase sequence. |
 | **Modifying Released `devel` Branch** | HIGH | Work exclusively on `pr-325` branch for CMD. Add git hooks to protect `devel`. |
-| **PMD Data Volume in CMD** | MEDIUM | Verify that the unified DuckDB catalog handles the combined dataset scale; use the ETL's Hive partitioning to keep query performance acceptable. |
+| **PMD Data Volume in CMD** | MEDIUM | Verify that the unified DuckDB catalog handles the combined dataset scale; the lake's `version`/`data_type` partitioning and catalog-enumerated Parquet keep query pruning effective. |
 | **OmicsMLRepoCuration Incompatibilities** | MEDIUM | Early discussion with Sehyun/Sean/Levi; validate unified schema thoroughly against tools. |
 | **Curator Friction** | LOW | Build clean, project-specific Excel templates. Provide clear documentation on the `uncurated_*` pattern. |
 

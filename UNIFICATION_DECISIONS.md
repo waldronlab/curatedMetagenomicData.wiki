@@ -2,12 +2,12 @@
 
 **Date**: 2026-04-17  
 **Last Revised**: 2026-07-03  
-**Status reviewed**: 2026-09-18  
-**Status**: Pre-Release Opportunity Window — **closing**. Bioc 3.24 is roughly 5–6 weeks out and none of the merge has landed.
+**Status reviewed**: 2026-10-03  
+**Status**: Pre-Release Opportunity Window — **closing**. Bioc 3.24 is roughly 3–4 weeks out and none of the merge has landed.
 
 ---
 
-## Where this actually stands (2026-09-18)
+## Where this actually stands (2026-10-03)
 
 The six decisions below are unchanged and still hold, except where noted. What follows is each one checked against what is actually implemented, so nobody plans against a decision that reality has moved past.
 
@@ -16,9 +16,9 @@ The six decisions below are unchanged and still hold, except where noted. What f
 | 1. cMD v4.0.0 schema as foundation | **In flight.** It lives in [PR #325](https://github.com/waldronlab/curatedMetagenomicData/pull/325), open since 2026-04-14, currently **CONFLICTING** and untouched since 2026-06-30. [PR #334](https://github.com/waldronlab/curatedMetagenomicData/pull/334) stacks on it. Resolving #325 is the critical path for everything else here. |
 | 2. Adopt PMD's uncurated metadata pattern | **Contested — needs a decision.** See below. |
 | 3. Four-tier schema | **Not implemented.** `cMD_data_dictionary.csv` has 15 columns; neither `project.scope` nor `curation.tier` exists yet. |
-| 4. PMD subsumed into cMD; no `curatedCore` | **Partial.** PMD studies are migrating in (16 now in `inst/curated/`); PR #334 inlines `curatedCore`. But no repository has been archived, and [parkinsonsMetagenomicData PR #127](https://github.com/ASAP-MAC/parkinsonsMetagenomicData/pull/127) — "integrate curatedCore backend" — is still open and now contradicts this decision. |
+| 4. PMD subsumed into cMD; no `curatedCore` | **Partial.** PMD studies are migrating in (16 now in `inst/curated/`); PR #334 inlines `curatedCore`. But no repository has been archived, and [parkinsonsMetagenomicData PR #127](https://github.com/ASAP-MAC/parkinsonsMetagenomicData/pull/127) — "integrate curatedCore backend" — is still open and contradicts this decision. It should be **closed, not merged**: it wires the PMD package to `curatedCore`, and under this decision neither the PMD package nor `curatedCore` survives. |
 | 5. Use the pre-release window | **At risk.** This is the plan's own top risk and it is the live one. |
-| 6. Unify the ETL via `curatedMetagenomicDataETL` | **Superseded.** See below. |
+| 6. Unify the ETL via `curatedMetagenomicDataETL` | **Superseded — successor now chosen** (DuckLake on R2 via `nextflow_telemetry`, not yet built). See below. |
 
 ### Decision 2 needs resolving: per-field or packed `uncurated_*`?
 
@@ -33,11 +33,18 @@ The data dictionary sanctions exactly one uncurated field — `uncurated_metadat
 
 62 distinct `uncurated_*` names are now in use. This was also the cause of the long-running CI failure: 27 of 28 schema-validation errors were per-field `uncurated_*` columns ([issue #151](https://github.com/waldronlab/curatedMetagenomicDataCuration/issues/151), fixed in [PR #157](https://github.com/waldronlab/curatedMetagenomicDataCuration/pull/157), which took errors 28 → 2). That fix exempts the prefix from validation, which **picks the per-field side by default** — so the dictionary should now be updated to match, or the decision revisited.
 
-### Decision 6 is superseded
+### Decision 6 is superseded — and its successor is now chosen (2026-10-03)
 
 `curatedMetagenomicDataETL` has been dormant since 2026-03-11, and `nextflow_telemetry/docs/publish-and-catalog-design.md` states that it *"supersedes the experimental `curatedMetagenomicDataETL` approach."* That design explicitly rules out both a separate ETL that discovers outputs by globbing S3 and a `sample_id_map.csv` artifact carried independently of telemetry — the two mechanisms Decision 6 and Phase 2 of the plan rely on.
 
-Three candidate architectures now exist (reviving the ETL, DuckLake via `cdsci-lake`, or Iceberg via `bioc-on-ice`/`icegate`) and none has been chosen. **Do not start data-lake work against Decision 6 as written** — check with @seandavi first.
+The architecture question that was open on 2026-09-18 (revive the ETL vs. DuckLake vs. Iceberg) is **settled**. The chosen design, in `seandavi/nextflow_telemetry` (`docs/output-catalog-etl-plan.md`, `docs/output-catalog-etl-design.md`, `docs/data-access.md`):
+
+- **Raw pipeline outputs publish to Cloudflare R2**: `s3://cmgd-raw/cmgd_nextflow/<version>/<sample_id>/…` — [curatedMetagenomicsNextflow PR #80](https://github.com/seandavi/curatedMetagenomicsNextflow/pull/80) (ADR-0015), **merged**; production runs on `-profile alpine,r2` and one real sample verified byte-equivalent to its 2.2.1 GCS output.
+- **Internal working lake**: a dedicated cmgd DuckLake — Postgres catalog + Parquet on one R2 bucket/prefix, internal reads over S3.
+- **Frozen public tier**: `nf-etl freeze` snapshots the catalog into a `cmgd.duckdb` DuckDB file whose data references resolve over public HTTPS to the *same* R2 Parquet (no data copy, GET-only, no credentials). Consumer entry point: `ATTACH 'https://data.cmgd.cancerdatasci.org/cmgd.duckdb'`; direct Parquet at `https://data.cmgd.cancerdatasci.org/parquet/<table>/version=…/data_type=…/`. Tables and schema are documented in [`docs/data-access.md`](https://github.com/seandavi/nextflow_telemetry/blob/main/docs/data-access.md) (`taxonomic_profile_metaphlan`, `taxonomic_profile_bracken`, `marker_abundance`, `marker_presence`, `resistome`, plus `qc_metrics` and `taxon` dimensions, keyed on `sample_id`).
+- No orchestrator — plain scripts on onclappc02, triggered per 500 newly completed samples. Iceberg and reviving the old ETL are out.
+
+**Status caveat:** the public artifact does not exist yet. The build is [nextflow_telemetry #57](https://github.com/seandavi/nextflow_telemetry/issues/57) with phase issues [#152–#157](https://github.com/seandavi/nextflow_telemetry/issues/157), **all open as of 2026-10-03**; every URL in `data-access.md` is marked *(pending)*. The schema and access patterns are declared stable, so cMD code can be written against them now but not run. Note `cmd4.R` on `pr-325` still defaults to `https://minio.cancerdatasci.org/cmgd-export/cmgd.duckdb`, which now returns 404 — the default behind the `curatedMetagenomicData.duckdb_url` option must move to the `data.cmgd.cancerdatasci.org` catalog URL when Phase 5 ships.
 
 ### Related work landed since
 
