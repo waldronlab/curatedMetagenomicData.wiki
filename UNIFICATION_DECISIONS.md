@@ -2,8 +2,8 @@
 
 **Date**: 2026-04-17  
 **Last Revised**: 2026-07-03  
-**Status reviewed**: 2026-10-03  
-**Status**: Pre-Release Opportunity Window — **closing**. Bioc 3.24 is roughly 3–4 weeks out and none of the merge has landed.
+**Status reviewed**: 2026-10-31  
+**Status**: The Bioc 3.24 pre-release window has closed without the merge landing. The target is now Bioc 3.25 (spring 2027); see the 2026-10-31 review below.
 
 ---
 
@@ -13,12 +13,22 @@ The six decisions below are unchanged and still hold, except where noted. What f
 
 | Decision | Status |
 |---|---|
-| 1. cMD v4.0.0 schema as foundation | **In flight.** It lives in [PR #325](https://github.com/waldronlab/curatedMetagenomicData/pull/325), open since 2026-04-14, currently **CONFLICTING** and untouched since 2026-06-30. [PR #334](https://github.com/waldronlab/curatedMetagenomicData/pull/334) stacks on it. Resolving #325 is the critical path for everything else here. |
+| 1. cMD v4.0.0 schema as foundation | **In flight, on a new branch.** [PR #325](https://github.com/waldronlab/curatedMetagenomicData/pull/325) (CONFLICTING since 2026-06-30, 30 commits behind devel) and [PR #334](https://github.com/waldronlab/curatedMetagenomicData/pull/334) are superseded by the `cmd4-cmgdr` branch (2026-10-31), which keeps their metadata objects and API and replaces the data layer; see the 2026-10-31 review below. |
 | 2. Adopt PMD's uncurated metadata pattern | **Contested — needs a decision.** See below. |
 | 3. Four-tier schema | **Not implemented.** `cMD_data_dictionary.csv` has 15 columns; neither `project.scope` nor `curation.tier` exists yet. |
 | 4. PMD subsumed into cMD; no `curatedCore` | **Partial.** PMD studies are migrating in (16 now in `inst/curated/`); PR #334 inlines `curatedCore`. [parkinsonsMetagenomicData PR #127](https://github.com/ASAP-MAC/parkinsonsMetagenomicData/pull/127) ("integrate curatedCore backend"), which contradicted this decision, was **closed without merging on 2026-10-03**. No repository has been archived yet. |
-| 5. Use the pre-release window | **At risk.** This is the plan's own top risk and it is the live one. |
-| 6. Unify the ETL via `curatedMetagenomicDataETL` | **Superseded; successor now chosen** (DuckLake on R2 via `nextflow_telemetry`, not yet built). See below. |
+| 5. Use the pre-release window | **Missed for Bioc 3.24.** Revised target: Bioc 3.25 (spring 2027). The package version on the new branch is 3.99.0 so it becomes 4.0.0 at that release. |
+| 6. Unify the ETL via `curatedMetagenomicDataETL` | **Superseded; successor built and live.** Public releases at `cmgd-public.cancerdatasci.org`, published from cdsci-lake by `nextflow_telemetry`, read by the `cmgdr` R client. See the 2026-10-31 review below; the 2026-10-03 description under Decision 6 is out of date. |
+
+### Where this stands (2026-10-31)
+
+**The public backend is live and differs from the 2026-10-03 description.** Releases are at `https://cmgd-public.cancerdatasci.org`, one dataset per pipeline registration (`cmgd_mpa4.2-2.3.0` is current; `cmgd_nextflow-2.2.1` is older; the two HUMAnN datasets are not published yet), each with immutable dated releases found through JSON indexes (no bucket listing). A release carries Parquet tables (`taxonomic_profile_metaphlan`, `taxonomic_profile_bracken`, `resistome`, `marker_abundance`, `marker_presence`, `qc_metrics`, `samples`, and since 2026-10-16 the `sample_metadata_cmd` / `_olm` / `_harmonized` tables), a DuckLake catalog over them, and ready-made per-study files. Samples are keyed by `sample_key` (a readset id); the `samples` table maps them to run accessions. The consumer guide is `nextflow_telemetry/docs/data-access.md`. The `data.cmgd.cancerdatasci.org/cmgd.duckdb` entry point and `nf-etl freeze` described on 2026-10-03 were not what shipped.
+
+**cmgdr is the client.** [seandavi/cmgdr](https://github.com/seandavi/cmgdr) (0.99.1, prepared for Bioconductor, fixture-tested against the publisher's own code) finds releases, verifies downloads, reads per-study files and attaches the catalog. Sean's scope statement in cmgdr issue #4: cmgdr stays low-level and the user-facing package is built on top of it. curatedMetagenomicData 4 imports cmgdr; that needs cmgdr on Bioconductor before 4.0.0 can be released.
+
+**PR #325's data layer targets the retired ETL** (MinIO URL, `src_*` views, `column0` names, `sample_id` key) and does not match the live backend. The `cmd4-cmgdr` branch, started 2026-10-31 from devel, keeps #325's `harmonized_meta` / `all_meta` objects, the preserved user API, vignettes and NEWS, and rewrites the data layer on cmgdr: a pinned dataset and release per package version (`cmdRelease()`), per-study files for `relative_abundance`, `bracken` and `resistome`, the catalog for the marker tables, curated metadata joined to the release by run accession, and `sample_key` as the column identity. `sampleMetadata` stays built from the curation repository; the release's Olm-merged metadata tables are not adopted in 4.0.0. The HUMAnN data types return when those datasets are published; no phylogenetic row tree is attached yet.
+
+**Coverage.** The current release holds 31 studies and 6,317 samples, several under BioProject names with no curation yet, against roughly 93 studies in cMD 3. 4.0.0 will not be corpus-complete regardless of code; shipping it is a separate decision from building it.
 
 ### Decision 2 needs resolving: per-field or packed `uncurated_*`?
 
